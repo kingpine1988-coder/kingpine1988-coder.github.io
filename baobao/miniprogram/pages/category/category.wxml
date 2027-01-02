@@ -1,0 +1,11 @@
+<view class="cat-page">
+  <view class="hint">选择一个分类开始学习 👇</view>
+  <view class="cat-grid">
+    <view wx:for="{{cats}}" wx:key="id" class="cat-cell" bindtap="pick" data-id="{{item.id}}">
+      <view class="cat-cell-emoji">{{item.emoji}}</view>
+      <view class="cat-cell-name">{{item.name}}</view>
+      <view class="cat-cell-en">{{item.en}}</view>
+      <view class="cat-cell-count">{{item.items.length}} 词</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>宝宝识图 · 百词斩模式</title>
+<style>
+  :root{
+    --bg1:#fef6ff;
+    --bg2:#e8f7ff;
+    --card:#ffffff;
+    --ink:#3a3a4a;
+    --accent:#ff7eb3;
+    --accent2:#6ec6ff;
+    --shadow:0 8px 22px rgba(120,120,160,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Comic Sans MS",system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    min-height:100vh;
+    overflow-x:hidden;
+    display:flex;flex-direction:column;
+  }
+
+  /* 顶部栏 */
+  header{
+    padding:10px 14px;
+    background:rgba(255,255,255,.75);
+    backdrop-filter:blur(10px);
+    box-shadow:0 2px 14px rgba(120,120,160,.12);
+  }
+  .toprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .logo{font-size:20px;font-weight:800}
+  .logo .en{font-size:11px;color:#9aa;font-weight:600;display:block;line-height:1}
+  .spacer{flex:1}
+  .stars{
+    font-size:18px;font-weight:800;color:#ff9f43;
+    background:#fff;border-radius:999px;padding:6px 12px;box-shadow:var(--shadow);
+  }
+  .icon-btn{
+    border:none;background:#fff;font-size:18px;cursor:pointer;
+    width:38px;height:38px;border-radius:50%;box-shadow:var(--shadow);
+  }
+  .ctrlrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .modebtns{display:flex;gap:6px;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+  .modebtns button{
+    border:none;background:transparent;color:#889;
+    font-weight:700;font-size:15px;padding:9px 14px;border-radius:999px;cursor:pointer;
+    min-width:56px;
+  }
+  .modebtns button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  .playmode{display:flex;gap:6px;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+  .playmode button{
+    border:none;background:transparent;color:#889;
+    font-weight:700;font-size:15px;padding:9px 14px;border-radius:999px;cursor:pointer;
+    min-width:64px;
+  }
+  .playmode button.on{background:linear-gradient(135deg,#ffd93b,#ff9f43);color:#fff}
+
+  /* 分类选择 */
+  .cats{
+    display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none;
+  }
+  .cats::-webkit-scrollbar{display:none}
+  .cat{
+    flex:0 0 auto;padding:10px 18px;background:#fff;border-radius:999px;
+    font-size:16px;font-weight:700;cursor:pointer;
+    box-shadow:var(--shadow);border:2px solid transparent;transition:.15s;
+    display:flex;align-items:center;gap:8px;
+  }
+  .cat.on{border-color:var(--accent);transform:translateY(-2px)}
+  .cat .emoji{font-size:18px}
+  .cat .badge-dot{
+    font-size:11px;line-height:1;background:#fff3cd;color:#b8860b;
+    border-radius:999px;padding:2px 6px;font-weight:800;
+  }
+
+  /* 进度条 */
+  .progress{padding:0 14px;margin-bottom:10px}
+  .progress-bar{
+    height:6px;background:rgba(0,0,0,.08);border-radius:999px;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    border-radius:999px;transition:width .3s ease;
+  }
+  .progress-text{font-size:12px;color:#9aa;margin-top:4px;text-align:center}
+
+  /* 主卡片区 */
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:14px}
+  .card-container{
+    width:100%;max-width:380px;
+    background:var(--card);border-radius:24px;
+    padding:20px;
+    box-shadow:var(--shadow);
+    text-align:center;
+  }
+
+  /* 大图片区域 */
+  .image-area{
+    width:100%;aspect-ratio:1;
+    border-radius:20px;
+    overflow:hidden;
+    background:linear-gradient(160deg,#f5f7ff,#e8f4ff);
+    margin-bottom:20px;
+    cursor:pointer;
+    position:relative;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .image-area:active{transform:scale(.98)}
+  .image-area.playing{box-shadow:0 0 0 4px rgba(110,198,255,.4)}
+  .image-area img{
+    width:100%;height:100%;object-fit:contain;
+  }
+  .emoji-display{
+    width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:120px;
+  }
+  .color-display{
+    width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .color-block{
+    width:100%;height:100%;
+  }
+  .number-display{
+    width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:100px;font-weight:900;color:var(--accent);
+  }
+
+  /* 文字区域 */
+  .text-area{margin-bottom:16px}
+  .zh{font-size:32px;font-weight:800;margin-bottom:6px;color:var(--ink)}
+  .en{font-size:18px;font-weight:600;color:#9aa}
+  .pinyin{font-size:32px;color:#6ec6ff;margin-top:6px;font-weight:600}
+
+  /* 解释文字 */
+  .desc{font-size:15px;color:#888;margin-top:8px;line-height:1.4;padding:0 8px}
+
+  /* 发音按钮 */
+  .speak-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:14px 32px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-size:18px;font-weight:700;border-radius:999px;
+    border:none;cursor:pointer;box-shadow:0 4px 12px rgba(255,126,179,.35);
+    transition:transform .15s;
+  }
+  .speak-btn:active{transform:scale(.95)}
+
+  /* 学会啦 星星按钮 */
+  .learn-star{
+    display:inline-flex;align-items:center;gap:6px;
+    margin-top:12px;padding:12px 28px;
+    background:linear-gradient(135deg,#ffd93b,#ff9f43);
+    color:#fff;font-size:17px;font-weight:800;border-radius:999px;
+    border:none;cursor:pointer;box-shadow:0 4px 12px rgba(255,159,67,.4);
+    transition:transform .12s;
+  }
+  .learn-star:active{transform:scale(.92)}
+  .learn-star.done{background:linear-gradient(135deg,#9be15d,#39c46b);}
+
+  /* 导航按钮 */
+  .nav-container{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:20px;padding:0 10px;
+  }
+  .nav-btn{
+    width:60px;height:60px;border-radius:50%;border:none;
+    background:#fff;font-size:26px;cursor:pointer;
+    box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;
+    transition:transform .15s;
+  }
+  .nav-btn:active{transform:scale(.9)}
+  .nav-btn:disabled{opacity:.3;cursor:not-allowed}
+  .nav-btn:disabled:active{transform:none}
+
+  /* 分类网格模式（点击分类图标展开） */
+  .category-modal{
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    background:rgba(0,0,0,.5);z-index:100;
+    display:none;align-items:center;justify-content:center;
+  }
+  .category-modal.show{display:flex}
+  .category-grid{
+    background:#fff;border-radius:20px;padding:20px;
+    max-width:90%;max-height:80vh;overflow-y:auto;
+    box-shadow:var(--shadow);
+  }
+  .category-grid-title{
+    font-size:18px;font-weight:800;margin-bottom:16px;text-align:center;
+  }
+  .item-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(80px, 1fr));
+    gap:10px;
+  }
+  .grid-item{
+    padding:12px 8px;background:#f5f7ff;border-radius:12px;
+    text-align:center;cursor:pointer;transition:.15s;
+    position:relative;
+  }
+  .grid-item:hover{background:#e8f4ff}
+  .grid-item .emoji{font-size:24px;display:block;margin-bottom:4px}
+  .grid-item .zh{font-size:12px;font-weight:600}
+  .grid-item .mini-star{position:absolute;top:-6px;right:-6px;font-size:14px}
+
+  .close-modal{
+    margin-top:16px;padding:10px 24px;
+    background:var(--accent2);color:#fff;border:none;
+    border-radius:999px;cursor:pointer;font-weight:700;
+  }
+
+  /* ============ 闯关模式 ============ */
+  #challengeView .ch-word{font-size:40px;font-weight:900;color:var(--ink);margin-top:6px}
+  #challengeView .ch-en{font-size:18px;color:#9aa;font-weight:600;margin-bottom:14px}
+  .ch-options{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;
+  }
+  .ch-opt{
+    aspect-ratio:1;border-radius:18px;border:3px solid #eef;background:#f7faff;
+    cursor:pointer;overflow:hidden;position:relative;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .12s, border-color .2s;
+  }
+  .ch-opt:active{transform:scale(.95)}
+  .ch-opt .emoji-display{font-size:72px}
+  /* 闯关选项里的真实照片：撑满格子、完整显示（不变形） */
+  .ch-opt img{width:100%;height:100%;object-fit:contain;display:block}
+  .ch-opt.correct{border-color:#39c46b;background:#eafff1;animation:pop .4s}
+  .ch-opt.wrong{border-color:#ff6b6b;background:#fff0f0;animation:shake .4s}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .ch-streak{margin-top:16px;font-size:16px;font-weight:800;color:#ff9f43}
+
+  /* ============ 徽章弹窗 ============ */
+  .badges-modal{
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    background:rgba(0,0,0,.5);z-index:100;
+    display:none;align-items:center;justify-content:center;
+  }
+  .badges-modal.show{display:flex}
+  .badge-grid-box{
+    background:#fff;border-radius:20px;padding:20px;
+    max-width:92%;max-height:82vh;overflow-y:auto;box-shadow:var(--shadow);
+  }
+  .badge-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));
+    gap:12px;margin:10px 0;
+  }
+  .badge-item{
+    padding:12px 6px;background:#fff7e6;border-radius:14px;text-align:center;
+  }
+  .badge-item .bicon{font-size:34px;display:block}
+  .badge-item .bname{font-size:12px;font-weight:800;margin-top:4px}
+  .badge-item.locked{background:#f1f1f5;filter:grayscale(1);opacity:.55}
+  .badge-item.locked .bicon::after{content:" 🔒";font-size:14px}
+
+  /* ============ 提示 toast ============ */
+  .toast{
+    position:fixed;top:18%;left:50%;transform:translateX(-50%);
+    background:rgba(58,58,74,.92);color:#fff;padding:12px 22px;border-radius:999px;
+    font-size:16px;font-weight:700;z-index:200;opacity:0;pointer-events:none;
+    transition:opacity .3s, transform .3s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+
+  /* ============ 星屑动画 ============ */
+  .confetti{
+    position:fixed;font-size:22px;z-index:210;pointer-events:none;
+    animation:floatUp 1.1s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+    100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="toprow">
+    <div class="logo">🐣 宝宝识图<span class="en">Flashcards</span></div>
+    <div class="spacer"></div>
+    <div class="stars" id="starCount">🌟 0</div>
+    <button class="icon-btn" onclick="showBadges()" title="我的徽章">🏅</button>
+  </div>
+  <div class="ctrlrow">
+    <div class="modebtns" id="modebtns">
+      <button data-mode="zh" class="on">中文</button>
+      <button data-mode="en">English</button>
+      <button data-mode="both">双语</button>
+    </div>
+    <div class="playmode" id="playmode">
+      <button data-play="learn" class="on">📚 学习</button>
+      <button data-play="challenge">🎮 闯关</button>
+    </div>
+  </div>
+  <div class="cats" id="cats"></div>
+</header>
+
+<div class="progress" id="progressWrap">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-text" id="progressText">1 / 10</div>
+</div>
+
+<main>
+  <!-- 学习视图 -->
+  <div class="card-container" id="learnView">
+    <div class="image-area" id="imageArea" onclick="playCurrent()">
+      <div class="emoji-display" id="emojiDisplay">🚗</div>
+    </div>
+
+    <div class="text-area">
+      <div class="zh" id="zhText">汽车</div>
+      <div class="en" id="enText">Car</div>
+      <div class="pinyin" id="pinyinText">qì chē</div>
+    </div>
+
+    <button class="speak-btn" onclick="playCurrent()">🔊 发音</button>
+    <div><button class="learn-star" id="starBtn" onclick="markLearned()">⭐ 学会啦</button></div>
+
+    <div class="nav-container">
+      <button class="nav-btn" id="prevBtn" onclick="prev()">❮</button>
+      <button class="nav-btn" id="listBtn" onclick="showList()">☰</button>
+      <button class="nav-btn" id="nextBtn" onclick="next()">❯</button>
+    </div>
+  </div>
+
+  <!-- 闯关视图 -->
+  <div class="card-container" id="challengeView" style="display:none">
+    <div class="ch-word" id="chWord">汽车</div>
+    <div class="ch-en" id="chEn">Car</div>
+    <button class="speak-btn" onclick="playChallengePrompt()">🔊 听一听</button>
+    <div class="ch-options" id="chOptions"></div>
+    <div class="ch-streak" id="chStreak">连对 0 🔥</div>
+  </div>
+</main>
+
+<!-- 分类项目列表模态框 -->
+<div class="category-modal" id="categoryModal">
+  <div class="category-grid">
+    <div class="category-grid-title" id="gridTitle">交通工具</div>
+    <div class="item-grid" id="itemGrid"></div>
+    <button class="close-modal" onclick="closeModal()">关闭</button>
+  </div>
+</div>
+
+<!-- 徽章弹窗 -->
+<div class="badges-modal" id="badgesModal">
+  <div class="badge-grid-box">
+    <div class="category-grid-title">🏅 我的徽章</div>
+    <div class="badge-grid" id="badgeGrid"></div>
+    <button class="close-modal" onclick="closeBadges()">关闭</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 数据：分类 + 词条 ===================== */
+/* type: emoji(默认) / color(色块) / number(数字)；noPhoto:true 表示用 emoji 不抓照片 */
+const DATA = [
+  { id:"transport", name:"交通工具", en:"Transportation", emoji:"🚗", items:[
+    {zh:"汽车",en:"Car",emoji:"🚗",py:"qì chē"},
+    {zh:"公交车",en:"Bus",emoji:"🚌",py:"gōng jiāo chē"},
+    {zh:"火车",en:"Train",emoji:"🚂",py:"huǒ chē"},
+    {zh:"自行车",en:"Bicycle",emoji:"🚲",py:"zì xíng chē"},
+    {zh:"飞机",en:"Airplane",emoji:"✈️",py:"fēi jī"},
+    {zh:"船",en:"Boat",emoji:"⛵",py:"chuán"},
+    {zh:"摩托车",en:"Motorcycle",emoji:"🏍️",py:"mó tuō chē"},
+    {zh:"救护车",en:"Ambulance",emoji:"🚑",py:"jiù hù chē"},
+    {zh:"消防车",en:"Fire Truck",emoji:"🚒",py:"xiāo fáng chē"},
+    {zh:"直升机",en:"Helicopter",emoji:"🚁",py:"zhí shēng jī"},
+    {zh:"卡车",en:"Truck",emoji:"🚚",py:"kǎ chē"},
+    {zh:"拖拉机",en:"Tractor",emoji:"🚜",py:"tuō lā jī"},
+    {zh:"警车",en:"Police Car",emoji:"🚓",py:"jǐng chē"},
+    {zh:"出租车",en:"Taxi",emoji:"🚕",py:"chū zū chē"},
+    {zh:"货车",en:"Delivery Truck",emoji:"📦",py:"huò chē"},
+    {zh:"工程车",en:"Excavator",emoji:"⛏️",py:"gōng chéng chē"},
+    {zh:"吊车",en:"Crane",emoji:"🏗️",py:"diào chē"},
+    {zh:"挖掘机",en:"Digger",emoji:"🔧",py:"wā jué jī"},
+    {zh:"高铁",en:"High Speed Train",emoji:"🚄",py:"gāo tiě"},
+    {zh:"地铁",en:"Subway",emoji:"🚇",py:"dì tiě"},
+    {zh:"热气球",en:"Hot Air Balloon",emoji:"🎈",py:"rè qì qiú"},
+    {zh:"独木舟",en:"Canoe",emoji:"🛶",py:"dú mù zhōu"},
+    {zh:"帆船",en:"Sailboat",emoji:"⛵",py:"fān chuán"},
+    {zh:"游轮",en:"Cruise Ship",emoji:"🚢",py:"yóu lún"},
+    {zh:"皮划艇",en:"Kayak",emoji:"🛶",py:"pí huá tǐng"},
+    {zh:"滑板",en:"Skateboard",emoji:"🛹",py:"huá bǎn"},
+    {zh:"赛车",en:"Race Car",emoji:"🏁",py:"sài chē"},
+    {zh:"房车",en:"RV",emoji:"🏕️",py:"fáng chē"},
+    {zh:"玩具车",en:"Toy Car",emoji:"🧸",py:"wán jù chē"},
+  ]},
+  { id:"land", name:"陆地动物", en:"Land Animals", emoji:"🐘", items:[
+    {zh:"狗",en:"Dog",emoji:"🐶",py:"gǒu"},
+    {zh:"猫",en:"Cat",emoji:"🐱",py:"māo"},
+    {zh:"大象",en:"Elephant",emoji:"🐘",py:"dà xiàng"},
+    {zh:"狮子",en:"Lion",emoji:"🦁",py:"shī zi"},
+    {zh:"老虎",en:"Tiger",emoji:"🐯",py:"lǎo hǔ"},
+    {zh:"长颈鹿",en:"Giraffe",emoji:"🦒",py:"cháng jǐng lù"},
+    {zh:"猴子",en:"Monkey",emoji:"🐵",py:"hóu zi"},
+    {zh:"兔子",en:"Rabbit",emoji:"🐰",py:"tù zi"},
+    {zh:"马",en:"Horse",emoji:"🐴",py:"mǎ"},
+    {zh:"熊",en:"Bear",emoji:"🐻",py:"xióng"},
+    {zh:"熊猫",en:"Panda",emoji:"🐼",py:"xióng māo"},
+    {zh:"牛",en:"Cow",emoji:"🐮",py:"niú"},
+    {zh:"羊",en:"Sheep",emoji:"🐑",py:"yáng"},
+    {zh:"猪",en:"Pig",emoji:"🐷",py:"zhū"},
+    {zh:"狐狸",en:"Fox",emoji:"🦊",py:"hú li"},
+    {zh:"松鼠",en:"Squirrel",emoji:"🐿️",py:"sōng shǔ"},
+    {zh:"鹿",en:"Deer",emoji:"🦌",py:"lù"},
+    {zh:"斑马",en:"Zebra",emoji:"🦓",py:"bān mǎ"},
+    {zh:"骆驼",en:"Camel",emoji:"🐫",py:"luò tuo"},
+    {zh:"犀牛",en:"Rhinoceros",emoji:"🦏",py:"xī niú"},
+    {zh:"河马",en:"Hippopotamus",emoji:"🦛",py:"hé mǎ"},
+    {zh:"鳄鱼",en:"Crocodile",emoji:"🐊",py:"è yú"},
+    {zh:"蛇",en:"Snake",emoji:"🐍",py:"shé"},
+    {zh:"乌龟",en:"Turtle",emoji:"🐢",py:"wū guī"},
+    {zh:"考拉",en:"Koala",emoji:"🐨",py:"kǎo lā"},
+    {zh:"袋鼠",en:"Kangaroo",emoji:"🦘",py:"dài shǔ"},
+    {zh:"羊驼",en:"Llama",emoji:"🦙",py:"yáng tuó"},
+    {zh:"水豚",en:"Capybara",emoji:"🦌",py:"shuǐ tún"},
+    {zh:"毛驴",en:"Donkey",emoji:"🫏",py:"máo lǘ"},
+    {zh:"哈士奇",en:"Husky",emoji:"🐕",py:"hā shì qí"},
+    {zh:"金毛",en:"Golden Retriever",emoji:"🐕",py:"jīn máo"},
+  ]},
+  { id:"sea", name:"海洋生物", en:"Sea Life", emoji:"🐳", items:[
+    {zh:"鱼",en:"Fish",emoji:"🐟",py:"yú"},
+    {zh:"鲸鱼",en:"Whale",emoji:"🐳",py:"jīng yú"},
+    {zh:"海豚",en:"Dolphin",emoji:"🐬",py:"hǎi tún"},
+    {zh:"螃蟹",en:"Crab",emoji:"🦀",py:"páng xiè"},
+    {zh:"海龟",en:"Turtle",emoji:"🐢",py:"hǎi guī"},
+    {zh:"章鱼",en:"Octopus",emoji:"🐙",py:"zhāng yú"},
+    {zh:"虾",en:"Shrimp",emoji:"🦐",py:"xiā"},
+    {zh:"水母",en:"Jellyfish",emoji:"🪼",py:"shuǐ mǔ"},
+    {zh:"海马",en:"Seahorse",emoji:"🌊",py:"hǎi mǎ"},
+    {zh:"海星",en:"Starfish",emoji:"⭐",py:"hǎi xīng"},
+    {zh:"金鱼",en:"Goldfish",emoji:"🐠",py:"jīn yú"},
+    {zh:"鲨鱼",en:"Shark",emoji:"🦈",py:"shā yú"},
+    {zh:"海象",en:"Walrus",emoji:"🦭",py:"hǎi xiàng"},
+    {zh:"海狮",en:"Sea Lion",emoji:"🦭",py:"hǎi shī"},
+    {zh:"海豹",en:"Seal",emoji:"🦭",py:"hǎi bào"},
+    {zh:"蓝鲸",en:"Blue Whale",emoji:"🐳",py:"lán jīng"},
+    {zh:"虎鲸",en:"Orca",emoji:"🐋",py:"hǔ jīng"},
+    {zh:"白鲸",en:"Beluga",emoji:"🐳",py:"bái jīng"},
+    {zh:"企鹅",en:"Penguin",emoji:"🐧",py:"qǐ é"},
+    {zh:"海鸥",en:"Seagull",emoji:"🦅",py:"hǎi ōu"},
+    {zh:"贝壳",en:"Shell",emoji:"🐚",py:"bèi ké"},
+    {zh:"蛤蜊",en:"Clam",emoji:"🐚",py:"gé lí"},
+    {zh:"海胆",en:"Sea Urchin",emoji:"🌊",py:"hǎi dǎn"},
+    {zh:"珊瑚",en:"Coral",emoji:"🪸",py:"shān hú"},
+    {zh:"海带",en:"Kelp",emoji:"🌿",py:"hǎi dài"},
+  ]},
+  { id:"bird", name:"鸟类", en:"Birds", emoji:"🐦", items:[
+    {zh:"鸡",en:"Chicken",emoji:"🐔",py:"jī"},
+    {zh:"鸭",en:"Duck",emoji:"🦆",py:"yā"},
+    {zh:"小鸟",en:"Bird",emoji:"🐦",py:"xiǎo niǎo"},
+    {zh:"企鹅",en:"Penguin",emoji:"🐧",py:"qǐ é"},
+    {zh:"猫头鹰",en:"Owl",emoji:"🦉",py:"māo tóu yīng"},
+    {zh:"鹦鹉",en:"Parrot",emoji:"🦜",py:"yīng wǔ"},
+    {zh:"天鹅",en:"Swan",emoji:"🦢",py:"tiān é"},
+    {zh:"老鹰",en:"Eagle",emoji:"🦅",py:"lǎo yīng"},
+    {zh:"喜鹊",en:"Magpie",emoji:"🐦",py:"xǐ què"},
+    {zh:"乌鸦",en:"Crow",emoji:"🐦",py:"wū yā"},
+    {zh:"麻雀",en:"Sparrow",emoji:"🐦",py:"má què"},
+    {zh:"燕子",en:"Swallow",emoji:"🐦",py:"yàn zi"},
+    {zh:"鸽子",en:"Pigeon",emoji:"🕊️",py:"gē zi"},
+    {zh:"啄木鸟",en:"Woodpecker",emoji:"🐦",py:"zhuó mù niǎo"},
+    {zh:"杜鹃",en:"Cuckoo",emoji:"🐦",py:"dù juān"},
+    {zh:"鹤",en:"Crane",emoji:"🦢",py:"hè"},
+    {zh:"鹈鹕",en:"Pelican",emoji:"🦆",py:"tí hú"},
+    {zh:"海鸥",en:"Seagull",emoji:"🦅",py:"hǎi ōu"},
+    {zh:"鸵鸟",en:"Ostrich",emoji:"🐦",py:"tuó niǎo"},
+    {zh:"翠鸟",en:"Kingfisher",emoji:"🐦",py:"cuì niǎo"},
+    {zh:"孔雀",en:"Peacock",emoji:"🦚",py:"kǒng què"},
+  ]},
+  { id:"bug", name:"昆虫", en:"Insects", emoji:"🐝", items:[
+    {zh:"蝴蝶",en:"Butterfly",emoji:"🦋",py:"hú dié"},
+    {zh:"蜜蜂",en:"Bee",emoji:"🐝",py:"mì fēng"},
+    {zh:"蚂蚁",en:"Ant",emoji:"🐜",py:"mǎ yǐ"},
+    {zh:"蜘蛛",en:"Spider",emoji:"🕷️",py:"zhī zhū"},
+    {zh:"瓢虫",en:"Ladybug",emoji:"🐞",py:"piáo chóng"},
+    {zh:"蜗牛",en:"Snail",emoji:"🐌",py:"wō niú"},
+    {zh:"蚊子",en:"Mosquito",emoji:"🦟",py:"wén zi"},
+    {zh:"苍蝇",en:"Fly",emoji:"🪰",py:"cāng ying"},
+    {zh:"蜻蜓",en:"Dragonfly",emoji:"🦗",py:"qīng tíng"},
+    {zh:"萤火虫",en:"Firefly",emoji:"🔥",py:"yíng huǒ chóng"},
+    {zh:"蝗虫",en:"Grasshopper",emoji:"🦗",py:"huáng chóng"},
+    {zh:"蟋蟀",en:"Cricket",emoji:"🦗",py:"xī shuài"},
+    {zh:"螳螂",en:"Mantis",emoji:"🪳",py:"táng láng"},
+    {zh:"蝎子",en:"Scorpion",emoji:"🦂",py:"xiē zi"},
+    {zh:"蜈蚣",en:"Centipede",emoji:"🪱",py:"wú gōng"},
+    {zh:"蚯蚓",en:"Worm",emoji:"🪱",py:"qiū yǐn"},
+    {zh:"蜱虫",en:"Tick",emoji:"🦟",py:"pí chóng"},
+    {zh:"跳蚤",en:"Flea",emoji:"🦟",py:"tiào zao"},
+  ]},
+  { id:"food", name:"食物", en:"Food", emoji:"🍎", items:[
+    {zh:"蛋糕",en:"Cake",emoji:"🍰",py:"dàn gāo"},
+    {zh:"面包",en:"Bread",emoji:"🍞",py:"miàn bāo"},
+    {zh:"鸡蛋",en:"Egg",emoji:"🥚",py:"jī dàn"},
+    {zh:"米饭",en:"Rice",emoji:"🍚",py:"mǐ fàn"},
+    {zh:"披萨",en:"Pizza",emoji:"🍕",py:"pī sà"},
+    {zh:"汉堡",en:"Hamburger",emoji:"🍔",py:"hàn bǎo"},
+    {zh:"冰淇淋",en:"Ice Cream",emoji:"🍦",py:"bīng qī lín"},
+    {zh:"糖果",en:"Candy",emoji:"🍬",py:"táng guǒ"},
+    {zh:"饼干",en:"Cookie",emoji:"🍪",py:"bǐng gān"},
+    {zh:"面条",en:"Noodles",emoji:"🍜",py:"miàn tiáo"},
+    {zh:"寿司",en:"Sushi",emoji:"🍣",py:"shòu si"},
+    {zh:"炒饭",en:"Fried Rice",emoji:"🍚",py:"chǎo fàn"},
+    {zh:"粥",en:"Porridge",emoji:"🍲",py:"zhōu"},
+    {zh:"汤",en:"Soup",emoji:"🍲",py:"tāng"},
+    {zh:"烤肉",en:"Grilled Meat",emoji:"🥩",py:"kǎo ròu"},
+    {zh:"饺子",en:"Dumpling",emoji:"🥟",py:"jiǎo zi"},
+    {zh:"包子",en:"Steamed Bun",emoji:"🥟",py:"bāo zi"},
+    {zh:"馄饨",en:"Wonton",emoji:"🥟",py:"hún tun"},
+    {zh:"春卷",en:"Spring Roll",emoji:"🌯",py:"chūn juǎn"},
+    {zh:"汤圆",en:"Tangyuan",emoji:"🍡",py:"tāng yuán"},
+    {zh:"粽子",en:"Zongzi",emoji:"🍡",py:"zòng zi"},
+    {zh:"月饼",en:"Mooncake",emoji:"🥮",py:"yuè bǐng"},
+    {zh:"巧克力",en:"Chocolate",emoji:"🍫",py:"qiǎo kè lì"},
+    {zh:"爆米花",en:"Popcorn",emoji:"🍿",py:"bào mǐ huā"},
+    {zh:"薯条",en:"Fries",emoji:"🍟",py:"shǔ tiáo"},
+    {zh:"奶茶",en:"Milk Tea",emoji:"🧋",py:"nǎi chá"},
+    {zh:"咖啡",en:"Coffee",emoji:"☕",py:"kā fēi"},
+    {zh:"茶",en:"Tea",emoji:"🍵",py:"chá"},
+    {zh:"牛奶",en:"Milk",emoji:"🥛",py:"niú nǎi"},
+    {zh:"果汁",en:"Juice",emoji:"🧃",py:"guǒ zhī"},
+    {zh:"汽水",en:"Soda",emoji:"🥤",py:"qì shuǐ"},
+    {zh:"啤酒",en:"Beer",emoji:"🍺",py:"pí jiǔ"},
+    {zh:"红酒",en:"Wine",emoji:"🍷",py:"hóng jiǔ"},
+  ]},
+  { id:"veg", name:"蔬菜", en:"Vegetables", emoji:"🥕", items:[
+    {zh:"胡萝卜",en:"Carrot",emoji:"🥕",py:"hú luó bo"},
+    {zh:"西红柿",en:"Tomato",emoji:"🍅",py:"xī hóng shì"},
+    {zh:"玉米",en:"Corn",emoji:"🌽",py:"yù mǐ"},
+    {zh:"西兰花",en:"Broccoli",emoji:"🥦",py:"xī lán huā"},
+    {zh:"土豆",en:"Potato",emoji:"🥔",py:"tǔ dòu"},
+    {zh:"黄瓜",en:"Cucumber",emoji:"🥒",py:"huáng guā"},
+    {zh:"辣椒",en:"Pepper",emoji:"🌶️",py:"là jiāo"},
+    {zh:"茄子",en:"Eggplant",emoji:"🍆",py:"qié zi"},
+    {zh:"蘑菇",en:"Mushroom",emoji:"🍄",py:"mó gu"},
+    {zh:"洋葱",en:"Onion",emoji:"🧅",py:"yáng cōng"},
+    {zh:"大蒜",en:"Garlic",emoji:"🧄",py:"dà suàn"},
+    {zh:"卷心菜",en:"Cabbage",emoji:"🥬",py:"juǎn xīn cài"},
+    {zh:"生菜",en:"Lettuce",emoji:"🥬",py:"shēng cài"},
+    {zh:"菠菜",en:"Spinach",emoji:"🥬",py:"bō cài"},
+    {zh:"芹菜",en:"Celery",emoji:"🌱",py:"qín cài"},
+    {zh:"豌豆",en:"Peas",emoji:"🫛",py:"wān dòu"},
+    {zh:"毛豆",en:"Edamame",emoji:"🫛",py:"máo dòu"},
+    {zh:"红豆",en:"Red Bean",emoji:"🫛",py:"hóng dòu"},
+    {zh:"绿豆",en:"Mung Bean",emoji:"🫛",py:"lǜ dòu"},
+    {zh:"黄豆",en:"Soybean",emoji:"🫛",py:"huáng dòu"},
+    {zh:"南瓜",en:"Pumpkin",emoji:"🎃",py:"nán guā"},
+    {zh:"冬瓜",en:"Winter Melon",emoji:"🎃",py:"dōng guā"},
+    {zh:"苦瓜",en:"Bitter Melon",emoji:"🥒",py:"kǔ guā"},
+    {zh:"丝瓜",en:"Luffa",emoji:"🥒",py:"sī guā"},
+    {zh:"红薯",en:"Sweet Potato",emoji:"🥔",py:"hóng shǔ"},
+    {zh:"芋头",en:"Taro",emoji:"🥔",py:"yù tou"},
+    {zh:"莲藕",en:"Lotus Root",emoji:"🥔",py:"lián ǒu"},
+    {zh:"竹笋",en:"Bamboo Shoot",emoji:"🌿",py:"zhú sǔn"},
+    {zh:"韭菜",en:"Chives",emoji:"🌿",py:"jiǔ cài"},
+    {zh:"香菜",en:"Cilantro",emoji:"🌿",py:"xiāng cài"},
+    {zh:"葱",en:"Scallion",emoji:"🌿",py:"cōng"},
+    {zh:"白菜",en:"Bok Choy",emoji:"🥬",py:"bái cài"},
+  ]},
+  { id:"fruit", name:"水果", en:"Fruits", emoji:"🍉", items:[
+    {zh:"苹果",en:"Apple",emoji:"🍎",py:"píng guǒ"},
+    {zh:"香蕉",en:"Banana",emoji:"🍌",py:"xiāng jiāo"},
+    {zh:"橙子",en:"Orange",emoji:"🍊",py:"chéng zi"},
+    {zh:"葡萄",en:"Grapes",emoji:"🍇",py:"pú tao"},
+    {zh:"西瓜",en:"Watermelon",emoji:"🍉",py:"xī guā"},
+    {zh:"草莓",en:"Strawberry",emoji:"🍓",py:"cǎo méi"},
+    {zh:"梨",en:"Pear",emoji:"🍐",py:"lí"},
+    {zh:"桃子",en:"Peach",emoji:"🍑",py:"táo zi"},
+    {zh:"樱桃",en:"Cherry",emoji:"🍒",py:"yīng táo"},
+    {zh:"柠檬",en:"Lemon",emoji:"🍋",py:"níng méng"},
+    {zh:"芒果",en:"Mango",emoji:"🥭",py:"máng guǒ"},
+    {zh:"菠萝",en:"Pineapple",emoji:"🍍",py:"bō luó"},
+    {zh:"荔枝",en:"Lychee",emoji:"🍒",py:"lì zhī"},
+    {zh:"龙眼",en:"Longan",emoji:"🍒",py:"lóng yǎn"},
+    {zh:"山竹",en:"Mangosteen",emoji:"🍇",py:"shān zhú"},
+    {zh:"榴莲",en:"Durian",emoji:"🥝",py:"liú lián"},
+    {zh:"木瓜",en:"Papaya",emoji:"🍍",py:"mù guā"},
+    {zh:"火龙果",en:"Dragon Fruit",emoji:"🐉",py:"huǒ lóng guǒ"},
+    {zh:"猕猴桃",en:"Kiwi",emoji:"🥝",py:"mí hóu táo"},
+    {zh:"柚子",en:"Pomelo",emoji:"🍊",py:"yòu zi"},
+    {zh:"橘子",en:"Tangerine",emoji:"🍊",py:"jú zi"},
+    {zh:"李子",en:"Plum",emoji:"🍑",py:"lǐ zi"},
+    {zh:"杏子",en:"Apricot",emoji:"🍑",py:"xìng zi"},
+    {zh:"石榴",en:"Pomegranate",emoji:"🥭",py:"shí liu"},
+    {zh:"枣",en:"Jujube",emoji:"🍒",py:"zǎo"},
+    {zh:"哈密瓜",en:"Hami Melon",emoji:"🍈",py:"hā mì guā"},
+    {zh:"甜瓜",en:"Cantaloupe",emoji:"🍈",py:"tián guā"},
+    {zh:"香瓜",en:"Honeydew",emoji:"🍈",py:"xiāng guā"},
+  ]},
+  { id:"color", name:"颜色", en:"Colors", emoji:"🎨", items:[
+    {zh:"红色",en:"Red",type:"color",color:"#ff5a5a",py:"hóng sè"},
+    {zh:"橙色",en:"Orange",type:"color",color:"#ff9f43",py:"chéng sè"},
+    {zh:"黄色",en:"Yellow",type:"color",color:"#ffd93b",py:"huáng sè"},
+    {zh:"绿色",en:"Green",type:"color",color:"#4cd964",py:"lǜ sè"},
+    {zh:"蓝色",en:"Blue",type:"color",color:"#4d9bff",py:"lán sè"},
+    {zh:"紫色",en:"Purple",type:"color",color:"#b06bff",py:"zǐ sè"},
+    {zh:"黑色",en:"Black",type:"color",color:"#2b2b3a",py:"hēi sè"},
+    {zh:"白色",en:"White",type:"color",color:"#f4f4f8",py:"bái sè"},
+    {zh:"粉红色",en:"Pink",type:"color",color:"#ff69b4",py:"fěn hóng sè"},
+    {zh:"棕色",en:"Brown",type:"color",color:"#8b5a3c",py:"zōng sè"},
+    {zh:"灰色",en:"Gray",type:"color",color:"#a0a0a0",py:"huī sè"},
+    {zh:"青色",en:"Cyan",type:"color",color:"#00d4ff",py:"qīng sè"},
+  ]},
+  { id:"number", name:"数字", en:"Numbers", emoji:"🔢", items:[
+    {zh:"一",en:"One",type:"number",val:"1",py:"yī"},
+    {zh:"二",en:"Two",type:"number",val:"2",py:"èr"},
+    {zh:"三",en:"Three",type:"number",val:"3",py:"sān"},
+    {zh:"四",en:"Four",type:"number",val:"4",py:"sì"},
+    {zh:"五",en:"Five",type:"number",val:"5",py:"wǔ"},
+    {zh:"六",en:"Six",type:"number",val:"6",py:"liù"},
+    {zh:"七",en:"Seven",type:"number",val:"7",py:"qī"},
+    {zh:"八",en:"Eight",type:"number",val:"8",py:"bā"},
+    {zh:"九",en:"Nine",type:"number",val:"9",py:"jiǔ"},
+    {zh:"十",en:"Ten",type:"number",val:"10",py:"shí"},
+    {zh:"十一",en:"Eleven",type:"number",val:"11",py:"shí yī"},
+    {zh:"十二",en:"Twelve",type:"number",val:"12",py:"shí èr"},
+    {zh:"二十",en:"Twenty",type:"number",val:"20",py:"èr shí"},
+    {zh:"三十",en:"Thirty",type:"number",val:"30",py:"sān shí"},
+    {zh:"五十",en:"Fifty",type:"number",val:"50",py:"wǔ shí"},
+    {zh:"一百",en:"Hundred",type:"number",val:"100",py:"yì bǎi"},
+  ]},
+  { id:"daily", name:"日常物品", en:"Daily Things", emoji:"🏠", items:[
+    {zh:"球",en:"Ball",emoji:"⚽",py:"qiú"},
+    {zh:"书",en:"Book",emoji:"📖",py:"shū"},
+    {zh:"钟表",en:"Clock",emoji:"🕐",py:"zhōng biǎo"},
+    {zh:"床",en:"Bed",emoji:"🛏️",py:"chuáng"},
+    {zh:"椅子",en:"Chair",emoji:"🪑",py:"yǐ zi"},
+    {zh:"杯子",en:"Cup",emoji:"🥤",py:"bēi zi"},
+    {zh:"钥匙",en:"Key",emoji:"🔑",py:"yào shi"},
+    {zh:"雨伞",en:"Umbrella",emoji:"☂️",py:"yǔ sǎn"},
+    {zh:"太阳",en:"Sun",emoji:"☀️",py:"tài yáng"},
+    {zh:"月亮",en:"Moon",emoji:"🌙",py:"yuè liang"},
+    {zh:"星星",en:"Star",emoji:"⭐",py:"xīng xing"},
+    {zh:"花",en:"Flower",emoji:"🌸",py:"huā"},
+    {zh:"树",en:"Tree",emoji:"🌳",py:"shù"},
+    {zh:"房子",en:"House",emoji:"🏠",py:"fáng zi"},
+    {zh:"门",en:"Door",emoji:"🚪",py:"mén"},
+    {zh:"窗户",en:"Window",emoji:"🪟",py:"chuāng hu"},
+    {zh:"楼梯",en:"Stairs",emoji:"🪜",py:"lóu tī"},
+    {zh:"灯",en:"Light",emoji:"💡",py:"dēng"},
+    {zh:"蜡烛",en:"Candle",emoji:"🕯️",py:"là zhú"},
+    {zh:"火",en:"Fire",emoji:"🔥",py:"huǒ"},
+    {zh:"水",en:"Water",emoji:"💧",py:"shuǐ"},
+    {zh:"冰",en:"Ice",emoji:"🧊",py:"bīng"},
+    {zh:"云",en:"Cloud",emoji:"☁️",py:"yún"},
+    {zh:"雨",en:"Rain",emoji:"🌧️",py:"yǔ"},
+    {zh:"雪",en:"Snow",emoji:"❄️",py:"xuě"},
+    {zh:"彩虹",en:"Rainbow",emoji:"🌈",py:"cǎi hóng"},
+    {zh:"闪电",en:"Lightning",emoji:"⚡",py:"shǎn diàn"},
+    {zh:"风",en:"Wind",emoji:"🌬️",py:"fēng"},
+    {zh:"手表",en:"Watch",emoji:"⌚",py:"shǒu biǎo"},
+    {zh:"日历",en:"Calendar",emoji:"📅",py:"rì lì"},
+    {zh:"笔",en:"Pen",emoji:"✏️",py:"bǐ"},
+    {zh:"铅笔",en:"Pencil",emoji:"✏️",py:"qiān bǐ"},
+    {zh:"橡皮",en:"Eraser",emoji:"🧹",py:"xiàng pí"},
+    {zh:"尺子",en:"Ruler",emoji:"📏",py:"chǐ zi"},
+    {zh:"剪刀",en:"Scissors",emoji:"✂️",py:"jiǎn dāo"},
+    {zh:"胶水",en:"Glue",emoji:"🧴",py:"jiāo shuǐ"},
+    {zh:"胶带",en:"Tape",emoji:"📦",py:"jiāo dài"},
+    {zh:"回形针",en:"Paper Clip",emoji:"📎",py:"huí xíng zhēn"},
+    {zh:"图钉",en:"Thumbtack",emoji:"📍",py:"tú dīng"},
+    {zh:"手电筒",en:"Flashlight",emoji:"🔦",py:"shǒu diàn tǒng"},
+    {zh:"电池",en:"Battery",emoji:"🔋",py:"diàn chí"},
+    {zh:"电话",en:"Telephone",emoji:"☎️",py:"diàn huà"},
+    {zh:"手机",en:"Mobile Phone",emoji:"📱",py:"shǒu jī"},
+    {zh:"电视",en:"Television",emoji:"📺",py:"diàn shì"},
+    {zh:"相机",en:"Camera",emoji:"📷",py:"xiàng jī"},
+    {zh:"镜子",en:"Mirror",emoji:"🪞",py:"jìng zi"},
+    {zh:"眼镜",en:"Glasses",emoji:"👓",py:"yǎn jìng"},
+    {zh:"帽子",en:"Hat",emoji:"👒",py:"mào zi"},
+    {zh:"鞋子",en:"Shoes",emoji:"👠",py:"xié zi"},
+    {zh:"靴子",en:"Boots",emoji:"👢",py:"xuē zi"},
+    {zh:"扫帚",en:"Broom",emoji:"🧹",py:"sào zhǒu"},
+    {zh:"拖把",en:"Mop",emoji:"🧹",py:"tuō bǎ"},
+    {zh:"垃圾桶",en:"Trash Bin",emoji:"🗑️",py:"lā jī tǒng"},
+    {zh:"厕所",en:"Toilet",emoji:"🚽",py:"cè suǒ"},
+    {zh:"浴缸",en:"Bathtub",emoji:"🛁",py:"yù gāng"},
+    {zh:"淋浴",en:"Shower",emoji:"🚿",py:"lín yù"},
+    {zh:"水龙头",en:"Faucet",emoji:"🚰",py:"shuǐ lóng tóu"},
+    {zh:"暖气",en:"Heater",emoji:"🔥",py:"nuǎn qì"},
+    {zh:"空调",en:"Air Conditioner",emoji:"❄️",py:"kōng tiáo"},
+    {zh:"冰箱",en:"Refrigerator",emoji:"❄️",py:"bīng xiāng"},
+    {zh:"微波炉",en:"Microwave",emoji:"📠",py:"wēi bō lú"},
+    {zh:"洗衣机",en:"Washing Machine",emoji:"🧺",py:"xǐ yī jī"},
+    {zh:"枕头",en:"Pillow",emoji:"🛏️",py:"zhěn tou"},
+    {zh:"被子",en:"Blanket",emoji:"🛏️",py:"bèi zi"},
+    {zh:"锤子",en:"Hammer",emoji:"🔨",py:"chuí zi"},
+    {zh:"扳手",en:"Wrench",emoji:"🔧",py:"bān shou"},
+    {zh:"螺丝刀",en:"Screwdriver",emoji:"🔧",py:"luó sī dāo"},
+  ]},
+  /* ===== 以下为 V3 新增分类 ===== */
+  { id:"job", name:"职业", en:"Professions", emoji:"👨‍⚕️", items:[
+    {zh:"医生",en:"Doctor",emoji:"🧑‍⚕️",py:"yī shēng"},
+    {zh:"护士",en:"Nurse",emoji:"👩‍⚕️",py:"hù shi"},
+    {zh:"警察",en:"Police",emoji:"👮",py:"jǐng chá"},
+    {zh:"老师",en:"Teacher",emoji:"👩‍🏫",py:"lǎo shī"},
+    {zh:"消防员",en:"Firefighter",emoji:"👨‍🚒",py:"xiāo fáng yuán"},
+    {zh:"厨师",en:"Chef",emoji:"👨‍🍳",py:"chú shī"},
+    {zh:"司机",en:"Driver",emoji:"🧑‍✈️",py:"sī jī"},
+    {zh:"宇航员",en:"Astronaut",emoji:"🧑‍🚀",py:"yǔ háng yuán"},
+    {zh:"农民",en:"Farmer",emoji:"👨‍🌾",py:"nóng mín"},
+    {zh:"画家",en:"Painter",emoji:"🧑‍🎨",py:"huà jiā"},
+    {zh:"歌手",en:"Singer",emoji:"🎤",py:"gē shǒu"},
+    {zh:"邮递员",en:"Mailman",emoji:"📮",py:"yóu dì yuán"},
+    {zh:"工人",en:"Worker",emoji:"👷",py:"gōng rén"},
+    {zh:"科学家",en:"Scientist",emoji:"🧑‍🔬",py:"kē xué jiā"},
+    {zh:"理发师",en:"Barber",emoji:"💇",py:"lǐ fà shī"},
+    {zh:"飞行员",en:"Pilot",emoji:"✈️",py:"fēi xíng yuán"},
+  ]},
+  { id:"body", name:"身体部位", en:"Body Parts", emoji:"🧍", items:[
+    {zh:"头",en:"Head",emoji:"🧑",py:"tóu"},
+    {zh:"脸",en:"Face",emoji:"😐",py:"liǎn"},
+    {zh:"眼睛",en:"Eyes",emoji:"👀",py:"yǎn jing"},
+    {zh:"鼻子",en:"Nose",emoji:"👃",py:"bí zi"},
+    {zh:"嘴巴",en:"Mouth",emoji:"👄",py:"zuǐ ba"},
+    {zh:"耳朵",en:"Ears",emoji:"👂",py:"ěr duo"},
+    {zh:"牙齿",en:"Teeth",emoji:"🦷",py:"yá chǐ"},
+    {zh:"头发",en:"Hair",emoji:"💇",py:"tóu fa"},
+    {zh:"手",en:"Hand",emoji:"✋",py:"shǒu"},
+    {zh:"手指",en:"Finger",emoji:"☝️",py:"shǒu zhǐ"},
+    {zh:"脚",en:"Foot",emoji:"🦶",py:"jiǎo"},
+    {zh:"腿",en:"Leg",emoji:"🦵",py:"tuǐ"},
+    {zh:"肩膀",en:"Shoulder",emoji:"🙆",py:"jiān bǎng"},
+    {zh:"肚子",en:"Tummy",emoji:"🤰",py:"dù zi"},
+  ]},
+  { id:"clothing", name:"衣服", en:"Clothing", emoji:"👕", items:[
+    {zh:"衣服",en:"Clothes",emoji:"👕",py:"yī fu"},
+    {zh:"裤子",en:"Pants",emoji:"👖",py:"kù zi"},
+    {zh:"裙子",en:"Dress",emoji:"👗",py:"qún zi"},
+    {zh:"鞋子",en:"Shoes",emoji:"👟",py:"xié zi"},
+    {zh:"袜子",en:"Socks",emoji:"🧦",py:"wà zi"},
+    {zh:"手套",en:"Gloves",emoji:"🧤",py:"shǒu tào"},
+    {zh:"围巾",en:"Scarf",emoji:"🧣",py:"wéi jīn"},
+    {zh:"衬衫",en:"Shirt",emoji:"👔",py:"chèn shān"},
+    {zh:"外套",en:"Coat",emoji:"🧥",py:"wài tào"},
+    {zh:"雨衣",en:"Raincoat",emoji:"🧥",py:"yǔ yī"},
+    {zh:"泳衣",en:"Swimsuit",emoji:"🩱",py:"yǒng yī"},
+    {zh:"领带",en:"Tie",emoji:"👔",py:"lǐng dài"},
+  ]},
+  { id:"shape", name:"形状", en:"Shapes", emoji:"🔷", items:[
+    {zh:"圆形",en:"Circle",emoji:"⭕",py:"yuán xíng",noPhoto:true},
+    {zh:"方形",en:"Square",emoji:"🟦",py:"fāng xíng",noPhoto:true},
+    {zh:"三角形",en:"Triangle",emoji:"🔺",py:"sān jiǎo xíng",noPhoto:true},
+    {zh:"星形",en:"Star",emoji:"⭐",py:"xīng xíng",noPhoto:true},
+    {zh:"心形",en:"Heart",emoji:"❤️",py:"xīn xíng",noPhoto:true},
+    {zh:"菱形",en:"Diamond",emoji:"🔷",py:"líng xíng",noPhoto:true},
+    {zh:"椭圆形",en:"Oval",emoji:"⬭",py:"tuǒ yuán xíng",noPhoto:true},
+    {zh:"半圆形",en:"Semicircle",emoji:"🌗",py:"bàn yuán xíng",noPhoto:true},
+  ]},
+];
+
+/* ===================== 发音：本地音频（离线可用）+ 浏览器语音兜底 ===================== */
+let currentAudio = null;
+function audioId(catId, en){
+  return catId + "_" + en.replace(/[^A-Za-z0-9]+/g,"_").replace(/_+$/,"");
+}
+function playMp3(src, onEnd){
+  if(currentAudio){ try{ currentAudio.pause(); }catch(e){} }
+  const a = new Audio(src);
+  currentAudio = a;
+  if(onEnd) a.onended = onEnd;
+  const p = a.play();
+  if(p && p.catch) p.catch(()=>{});
+  return a;
+}
+// 浏览器内置语音兜底
+function loadVoices(){
+  if(!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices();
+  window.__zh = vs.find(v=>/^zh/i.test(v.lang)) || null;
+  window.__en = vs.find(v=>/^en/i.test(v.lang)) || null;
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+loadVoices();
+function ssmlFallback(text, lang){
+  if(!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang==="zh" ? "zh-CN" : "en-US";
+  u.rate = 0.85; u.pitch = 1.1;
+  u.voice = lang==="zh" ? window.__zh : window.__en;
+  speechSynthesis.speak(u);
+}
+// 优先播本地 mp3；若文件不存在则退回浏览器语音，保证新分类也有声音
+function speakWord(catId, item, lang){
+  const id = audioId(catId, item.en);
+  const src = lang==="zh" ? `audio/zh_${id}.mp3` : `audio/en_${id}.mp3`;
+  const txt = lang==="zh" ? item.zh : item.en;
+  let fell = false;
+  const a = new Audio(src);
+  if(currentAudio){ try{ currentAudio.pause(); }catch(e){} }
+  currentAudio = a;
+  a.onerror = ()=>{ if(!fell){ fell=true; ssmlFallback(txt, lang); } };
+  const p = a.play();
+  if(p && p.catch) p.catch(()=>{ if(!fell){ fell=true; ssmlFallback(txt, lang); } });
+}
+
+/* ===================== 游戏化：星星 + 徽章（localStorage 持久化） ===================== */
+const STORE_KEY = "baobao_shitu_v3";
+let game = loadGame();
+function loadGame(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {mastered:{}, badges:{}}; }
+  catch(e){ return {mastered:{}, badges:{}}; }
+}
+function saveGame(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(game)); }catch(e){} }
+function mKey(catId, en){ return catId + "|" + en; }
+function isMaster(catId, en){ return !!game.mastered[mKey(catId, en)]; }
+function starCount(){ return Object.keys(game.mastered).length; }
+
+const BASE_BADGES = [
+  {id:"first",  icon:"🌟", name:"第一颗星", desc:"收集第 1 颗星星"},
+  {id:"ten",    icon:"⭐", name:"十全十美", desc:"收集 10 颗星星"},
+  {id:"allcat", icon:"🏆", name:"全能宝宝", desc:"通关所有分类"},
+];
+function catBadge(c){ return {id:"cat_"+c.id, icon:c.emoji, name:c.name+"小达人", desc:"学会 "+c.name+" 全部词条"}; }
+
+function renderStarCount(){
+  document.getElementById("starCount").textContent = "🌟 " + starCount();
+}
+function addMaster(item){
+  const k = mKey(currentCat, item.en);
+  if(!game.mastered[k]){
+    game.mastered[k] = true;
+    saveGame();
+    renderStarCount();
+    updateCatDot();
+  }
+  checkBadges();
+}
+function checkBadges(){
+  const n = starCount();
+  const awarded = [];
+  if(n >= 1 && !game.badges["first"]){ game.badges["first"]=true; awarded.push(BASE_BADGES[0]); }
+  if(n >= 10 && !game.badges["ten"]){ game.badges["ten"]=true; awarded.push(BASE_BADGES[1]); }
+  DATA.forEach(c=>{
+    if(game.badges["cat_"+c.id]) return;
+    const all = c.items.every(i=>game.mastered[mKey(c.id, i.en)]);
+    if(all){ game.badges["cat_"+c.id]=true; awarded.push(catBadge(c)); }
+  });
+  const allCats = DATA.every(c=>c.items.every(i=>game.mastered[mKey(c.id, i.en)]));
+  if(allCats && !game.badges["allcat"]){ game.badges["allcat"]=true; awarded.push(BASE_BADGES[2]); }
+  if(awarded.length){
+    saveGame();
+    awarded.forEach((b,i)=> setTimeout(()=> toast("🏅 获得徽章：" + b.name), i*900));
+  }
+}
+function renderBadges(){
+  const grid = document.getElementById("badgeGrid");
+  grid.innerHTML = "";
+  const all = BASE_BADGES.concat(DATA.map(catBadge));
+  all.forEach(b=>{
+    const got = !!game.badges[b.id];
+    const el = document.createElement("div");
+    el.className = "badge-item" + (got ? "" : " locked");
+    el.innerHTML = `<span class="bicon">${b.icon}</span><span class="bname">${b.name}</span>`;
+    el.title = b.desc;
+    grid.appendChild(el);
+  });
+}
+function showBadges(){ renderBadges(); document.getElementById("badgesModal").classList.add("show"); }
+function closeBadges(){ document.getElementById("badgesModal").classList.remove("show"); }
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._t);
+  t._t = setTimeout(()=> t.classList.remove("show"), 1800);
+}
+// 轻量庆祝音（WebAudio，无需素材）
+function chime(){
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    [523.25, 659.25, 783.99].forEach((f,i)=>{
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime + i*0.12;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.2, t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+0.25);
+      o.start(t); o.stop(t+0.26);
+    });
+  }catch(e){}
+}
+// 星屑动画
+function burstStars(){
+  for(let i=0;i<8;i++){
+    const s = document.createElement("div");
+    s.className = "confetti"; s.textContent = "⭐";
+    s.style.left = (44 + Math.random()*12) + "%";
+    s.style.top = "52%";
+    s.style.setProperty("--dx", (Math.random()*200 - 100) + "px");
+    s.style.setProperty("--dy", (-120 - Math.random()*120) + "px");
+    s.style.setProperty("--rot", (Math.random()*360) + "deg");
+    document.body.appendChild(s);
+    setTimeout(()=> s.remove(), 1100);
+  }
+}
+
+/* ===================== 状态管理 ===================== */
+let mode = "zh";
+let playMode = "learn";
+let currentCat = DATA[0].id;
+let currentIndex = 0;
+
+/* ===================== 渲染 ===================== */
+const catsEl = document.getElementById("cats");
+const imageArea = document.getElementById("imageArea");
+const emojiDisplay = document.getElementById("emojiDisplay");
+const zhText = document.getElementById("zhText");
+const enText = document.getElementById("enText");
+const pinyinText = document.getElementById("pinyinText");
+const progressFill = document.getElementById("progressFill");
+const progressText = document.getElementById("progressText");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const learnView = document.getElementById("learnView");
+const challengeView = document.getElementById("challengeView");
+const progressWrap = document.getElementById("progressWrap");
+
+function getCurrentCat(){ return DATA.find(c=>c.id===currentCat); }
+function getCurrentItem(){ return getCurrentCat().items[currentIndex]; }
+
+function renderCats(){
+  catsEl.innerHTML = "";
+  DATA.forEach(c=>{
+    const done = c.items.filter(i=>isMaster(c.id, i.en)).length;
+    const el = document.createElement("div");
+    el.className = "cat" + (c.id===currentCat?" on":"");
+    const dot = done>0 ? `<span class="badge-dot">${done}/${c.items.length}</span>` : "";
+    el.innerHTML = `<span class="emoji">${c.emoji}</span>${c.name}${dot}`;
+    el.onclick = ()=>{
+      currentCat = c.id;
+      currentIndex = 0;
+      renderCats();
+      if(playMode==="learn") renderCard();
+      else buildQuestion();
+    };
+    catsEl.appendChild(el);
+  });
+}
+function updateCatDot(){
+  // 仅刷新当前分类的小角标
+  const idx = DATA.findIndex(c=>c.id===currentCat);
+  const el = catsEl.children[idx];
+  if(!el) return;
+  const c = getCurrentCat();
+  const done = c.items.filter(i=>isMaster(c.id, i.en)).length;
+  const dot = done>0 ? `<span class="badge-dot">${done}/${c.items.length}</span>` : "";
+  el.innerHTML = `<span class="emoji">${c.emoji}</span>${c.name}${dot}`;
+}
+
+/* 真实照片：浏览器运行时按英文名从 Wikimedia Commons 抓取真实照片（免费/教育向/全球可达），失败回退 emoji */
+let GPHOTO = 0;
+function fillPhoto(container, item){
+  const my = ++GPHOTO;
+  container._ptoken = my;
+  if(item.type==="color"){
+    container.innerHTML = `<div class="color-block" style="background:${item.color};width:100%;height:100%"></div>`;
+    return;
+  }
+  if(item.type==="number"){
+    container.innerHTML = `<div class="number-display">${item.val}</div>`;
+    return;
+  }
+  if(item.noPhoto || item.img){
+    container.innerHTML = `<div class="emoji-display">${item.emoji}</div>`;
+    return;
+  }
+  // 先显示 emoji，再异步拉真实照片
+  container.innerHTML = `<div class="emoji-display">${item.emoji}</div>`;
+  const q = encodeURIComponent(item.en);
+  const api = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*`;
+  fetch(api).then(r=> r.ok ? r.json() : null).then(d=>{
+    if(container._ptoken !== my) return;
+    const pages = d && d.query && d.query.pages;
+    if(!pages) return;
+    const arr = Object.values(pages);
+    const p = arr.find(p=> p.imageinfo && p.imageinfo[0].thumburl &&
+                          /^(image\/(jpeg|png|gif|webp))$/i.test(p.imageinfo[0].mime||""));
+    if(!p) return;
+    const url = p.imageinfo[0].thumburl;
+    const img = new Image();
+    img.className = "real-photo";
+    img.alt = item.en;
+    img.onerror = ()=>{ if(container._ptoken===my) container.innerHTML = `<div class="emoji-display">${item.emoji}</div>`; };
+    img.onload = ()=>{ if(container._ptoken===my){ container.innerHTML = ""; container.appendChild(img); } };
+    img.src = url;
+  }).catch(()=>{});
+}
+
+function renderCard(){
+  const item = getCurrentItem();
+  const cat = getCurrentCat();
+  const total = cat.items.length;
+
+  fillPhoto(imageArea, item);
+
+  zhText.textContent = item.zh;
+  enText.textContent = item.en;
+  pinyinText.textContent = item.py || "";
+
+  const progress = ((currentIndex + 1) / total) * 100;
+  progressFill.style.width = progress + "%";
+  progressText.textContent = `${currentIndex + 1} / ${total}`;
+
+  prevBtn.disabled = currentIndex === 0;
+  nextBtn.disabled = currentIndex === total - 1;
+
+  // 学会啦 按钮状态
+  const starBtn = document.getElementById("starBtn");
+  if(isMaster(cat.id, item.en)){
+    starBtn.textContent = "✅ 已学会";
+    starBtn.classList.add("done");
+  }else{
+    starBtn.textContent = "⭐ 学会啦";
+    starBtn.classList.remove("done");
+  }
+}
+
+/* 学习模式：标记学会 */
+function markLearned(){
+  const item = getCurrentItem();
+  if(isMaster(currentCat, item.en)){
+    burstStars(); chime(); return; // 已经会了，再点一下也庆祝
+  }
+  addMaster(item);
+  burstStars(); chime();
+  renderCard();
+}
+
+/* 导航 */
+function prev(){
+  if(currentIndex > 0){
+    currentIndex--;
+    renderCard();
+  }
+}
+function next(){
+  const cat = getCurrentCat();
+  if(currentIndex < cat.items.length - 1){
+    currentIndex++;
+    renderCard();
+  }
+}
+
+/* 播放当前 */
+function playCurrent(){
+  const item = getCurrentItem();
+  imageArea.classList.add("playing");
+  setTimeout(()=>imageArea.classList.remove("playing"), 800);
+  if(mode==="zh"){
+    speakWord(currentCat, item, "zh");
+  }else if(mode==="en"){
+    speakWord(currentCat, item, "en");
+  }else{
+    speakWord(currentCat, item, "zh");
+    // 双语：稍后播英文
+    const id = audioId(currentCat, item.en);
+    setTimeout(()=>{ if(mode==="both") speakWord(currentCat, item, "en"); }, 700);
+  }
+}
+
+/* 列表模态框 */
+function showList(){
+  const cat = getCurrentCat();
+  document.getElementById("gridTitle").textContent = cat.name;
+  const grid = document.getElementById("itemGrid");
+  grid.innerHTML = "";
+  cat.items.forEach((item, idx)=>{
+    const el = document.createElement("div");
+    el.className = "grid-item";
+    const star = isMaster(cat.id, item.en) ? `<span class="mini-star">⭐</span>` : "";
+    el.innerHTML = `<span class="emoji">${item.emoji}</span><span class="zh">${item.zh}</span>${star}`;
+    el.onclick = ()=>{
+      currentIndex = idx;
+      renderCard();
+      closeModal();
+    };
+    grid.appendChild(el);
+  });
+  document.getElementById("categoryModal").classList.add("show");
+}
+function closeModal(){
+  document.getElementById("categoryModal").classList.remove("show");
+}
+
+/* ===================== 闯关模式 ===================== */
+let chState = null;
+let chStreak = 0;
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function buildQuestion(){
+  const cat = getCurrentCat();
+  const items = cat.items;
+  if(items.length < 2) return;
+  const answer = items[Math.floor(Math.random()*items.length)];
+  const pool = shuffle(items.filter(i=>i!==answer));
+  const opts = shuffle([answer, ...pool.slice(0,3)]);
+  chState = {answer, opts};
+  renderChallenge();
+}
+function renderChallenge(){
+  const a = chState.answer;
+  document.getElementById("chWord").textContent = a.zh;
+  document.getElementById("chEn").textContent = a.en;
+  const grid = document.getElementById("chOptions");
+  grid.innerHTML = "";
+  chState.opts.forEach(item=>{
+    const btn = document.createElement("div");
+    btn.className = "ch-opt";
+    btn.dataset.en = item.en;
+    btn.innerHTML = `<div class="emoji-display">${item.emoji}</div>`;
+    // 尝试替换为真实照片
+    fillPhoto(btn, item);
+    btn.onclick = ()=> answerChosen(item, btn);
+    grid.appendChild(btn);
+  });
+  updateStreak();
+}
+function answerChosen(item, btn){
+  if(!chState) return;
+  if(item.en === chState.answer.en){
+    btn.classList.add("correct");
+    chime(); burstStars();
+    addMaster(item);
+    chStreak++; updateStreak();
+    setTimeout(()=> buildQuestion(), 1100);
+  }else{
+    btn.classList.add("wrong");
+    setTimeout(()=> btn.classList.remove("wrong"), 450);
+    chStreak = 0; updateStreak();
+  }
+}
+function updateStreak(){
+  document.getElementById("chStreak").textContent = "连对 " + chStreak + " 🔥";
+}
+function playChallengePrompt(){
+  const a = chState && chState.answer;
+  if(!a) return;
+  if(mode==="zh") speakWord(currentCat, a, "zh");
+  else if(mode==="en") speakWord(currentCat, a, "en");
+  else { speakWord(currentCat, a, "zh"); setTimeout(()=>{ if(mode==="both") speakWord(currentCat, a, "en"); }, 700); }
+}
+
+/* 模式切换 */
+function setPlayMode(m){
+  playMode = m;
+  document.querySelectorAll("#playmode button").forEach(b=> b.classList.toggle("on", b.dataset.play===m));
+  if(m==="learn"){
+    learnView.style.display = "";
+    challengeView.style.display = "none";
+    progressWrap.style.display = "";
+    renderCard();
+  }else{
+    learnView.style.display = "none";
+    challengeView.style.display = "";
+    progressWrap.style.display = "none";
+    buildQuestion();
+  }
+}
+
+/* 模式切换（中文/英文/双语） */
+document.getElementById("modebtns").querySelectorAll("button").forEach(b=>{
+  b.onclick = ()=>{
+    document.getElementById("modebtns").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    mode = b.dataset.mode;
+  };
+});
+/* 玩法切换（学习/闯关） */
+document.getElementById("playmode").querySelectorAll("button").forEach(b=>{
+  b.onclick = ()=> setPlayMode(b.dataset.play);
+});
+
+/* 键盘导航 */
+document.addEventListener("keydown", e=>{
+  if(playMode!=="learn") return;
+  if(e.key==="ArrowLeft") prev();
+  if(e.key==="ArrowRight") next();
+  if(e.key===" ") { e.preventDefault(); playCurrent(); }
+});
+
+/* 触摸滑动 */
+let touchStartX = 0;
+imageArea.addEventListener("touchstart", e=>{
+  touchStartX = e.touches[0].clientX;
+}, {passive:true});
+imageArea.addEventListener("touchend", e=>{
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if(diff > 50) next();
+  if(diff < -50) prev();
+}, {passive:true});
+
+/* 初始化 */
+renderStarCount();
+renderCats();
+renderCard();
+</script>
+</body>
+</html>

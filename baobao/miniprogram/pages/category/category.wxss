@@ -1,0 +1,54 @@
+.cat-page {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #fef6ff, #e8f7ff);
+  padding: 16px;
+}
+
+.hint {
+  font-size: 16px;
+  font-weight: 700;
+  color: #3a3a4a;
+  text-align: center;
+  margin: 8px 0 16px;
+}
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.cat-cell {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px 8px;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(120, 120, 160, 0.18);
+}
+
+.cat-cell:active {
+  transform: scale(0.97);
+}
+
+.cat-cell-emoji {
+  font-size: 40px;
+}
+
+.cat-cell-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #3a3a4a;
+  margin-top: 6px;
+}
+
+.cat-cell-en {
+  font-size: 11px;
+  color: #9aa;
+  margin-top: 2px;
+}
+
+.cat-cell-count {
+  font-size: 11px;
+  color: #6ec6ff;
+  margin-top: 4px;
+}

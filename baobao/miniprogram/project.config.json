@@ -1,0 +1,21 @@
+{
+  "description": "宝宝识图 - 中英文识图学习小程序",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "bigPackageSizeSupport": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "appid": "touristappid",
+  "projectname": "baby-flashcard",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "condition": {}
+}

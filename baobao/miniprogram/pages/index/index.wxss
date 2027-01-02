@@ -1,0 +1,22 @@
+/* 主页样式主要继承自 app.wxss 全局样式，此处仅补充细微调整 */
+.image-area {
+  transition: box-shadow 0.2s;
+}
+.speak-btn {
+  transition: transform 0.15s;
+}
+.speak-btn:active {
+  transform: scale(0.95);
+}
+.nav-btn:active {
+  transform: scale(0.9);
+}
+
+/* 页脚 SEO 友好关键词（也便于家长了解产品） */
+.seo-foot {
+  margin: 24rpx 32rpx 40rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #9bb3c4;
+  text-align: center;
+}
